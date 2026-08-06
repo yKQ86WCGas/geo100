@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="「共通テスト地理で問われる地名・都市名100」を学習する４択Webアプリ">
+<title>地名・都市名100｜４択トレーニング</title>
+<style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-soft: #eef3f8;
+  --text: #172033;
+  --muted: #657086;
+  --line: #dbe3ee;
+  --primary: #155eef;
+  --primary-dark: #0b4acb;
+  --correct: #147d49;
+  --correct-bg: #e9f8f0;
+  --wrong: #bd2c2c;
+  --wrong-bg: #fff0f0;
+  --warning-bg: #fff8e6;
+  --shadow: 0 14px 35px rgba(26, 39, 66, 0.10);
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic", "YuGothic",
+               "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(21,94,239,.09), transparent 32rem),
+    var(--bg);
+  line-height: 1.75;
+}
+button, select, input { font: inherit; }
+button { touch-action: manipulation; }
+.app {
+  width: min(920px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 28px 0 54px;
+}
+.header {
+  position: relative;
+  min-height: 160px;
+  padding-right: 185px;
+  margin-bottom: 20px;
+}
+.header-copy {
+  min-width: 0;
+}
+.school-logo-area {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.school-logo {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: .08em;
+  font-size: .82rem;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  line-height: 1.25;
+}
+.subtitle {
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid rgba(219,227,238,.9);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(20px, 4vw, 34px);
+}
+.hidden { display: none !important; }
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+.field label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+select,
+input[type="number"] {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--text);
+}
+.range-setting {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.range-separator {
+  padding-bottom: 11px;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.range-summary {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 700;
+}
+.note {
+  background: var(--surface-soft);
+  border-radius: 13px;
+  padding: 13px 15px;
+  color: #44506a;
+  font-size: .94rem;
+}
+.primary-btn, .secondary-btn, .ghost-btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.primary-btn {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 7px 16px rgba(21,94,239,.23);
+}
+.primary-btn:hover { background: var(--primary-dark); }
+.secondary-btn {
+  background: #eaf0ff;
+  color: #1747a6;
+}
+.ghost-btn {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.primary-btn:active, .secondary-btn:active, .ghost-btn:active { transform: translateY(1px); }
+.primary-btn:focus-visible, .secondary-btn:focus-visible, .ghost-btn:focus-visible,
+.choice:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(21,94,239,.30);
+  outline-offset: 2px;
+}
+.start-actions, .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.best {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: .93rem;
+}
+.quiz-status {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-weight: 800;
+}
+.status-chip {
+  background: var(--surface-soft);
+  border-radius: 999px;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+.quit-btn {
+  border: 2px solid var(--wrong);
+  border-radius: 12px;
+  padding: 10px 17px;
+  background: #fff;
+  color: var(--wrong);
+  font-size: .95rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.quit-btn:hover {
+  background: var(--wrong-bg);
+  border-color: #9f2020;
+  color: #9f2020;
+}
+.quit-btn:focus-visible {
+  outline: 3px solid rgba(189,44,44,.28);
+  outline-offset: 3px;
+}
+.progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e3e9f1;
+  margin-bottom: 24px;
+}
+.progress-bar {
+  width: 0;
+  height: 100%;
+  background: var(--primary);
+  transition: width .25s ease;
+}
+.question-label {
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.question {
+  margin: 0 0 24px;
+  font-size: clamp(1.05rem, 2.6vw, 1.28rem);
+  line-height: 1.9;
+}
+.choices {
+  display: grid;
+  gap: 12px;
+}
+.choice {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  border-radius: 14px;
+  padding: 13px 15px;
+  cursor: pointer;
+  font-weight: 750;
+  transition: border-color .12s ease, background .12s ease, transform .12s ease;
+}
+.choice:hover:not(:disabled) {
+  border-color: #8eaae9;
+  background: #f7f9ff;
+  transform: translateY(-1px);
+}
+.choice:disabled { cursor: default; opacity: 1; }
+.choice-key {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: #40506d;
+  font-weight: 900;
+}
+.choice.correct {
+  border-color: #55aa7c;
+  background: var(--correct-bg);
+  color: #0c6539;
+}
+.choice.correct .choice-key {
+  background: #ccebd9;
+  color: #0c6539;
+}
+.choice.wrong {
+  border-color: #e69a9a;
+  background: var(--wrong-bg);
+  color: #9c1f1f;
+}
+.choice.wrong .choice-key {
+  background: #ffd5d5;
+  color: #9c1f1f;
+}
+.feedback {
+  margin-top: 20px;
+  border-radius: 14px;
+  padding: 17px;
+  border: 1px solid var(--line);
+}
+.feedback.correct {
+  background: var(--correct-bg);
+  border-color: #b6e2ca;
+}
+.feedback.wrong {
+  background: var(--wrong-bg);
+  border-color: #efc3c3;
+}
+.feedback-title {
+  margin: 0 0 5px;
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+.feedback-meta {
+  color: var(--muted);
+  font-size: .91rem;
+}
+.next-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  margin-top: 18px;
+  width: 100%;
+}
+.result-score {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+.metric {
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  border-radius: 14px;
+  padding: 15px;
+  text-align: center;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: 1.2;
+}
+.metric span {
+  color: var(--muted);
+  font-size: .88rem;
+}
+.review-title {
+  margin: 28px 0 10px;
+}
+.review-list {
+  display: grid;
+  gap: 10px;
+}
+.review-item {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  background: white;
+}
+.review-item summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 800;
+}
+.review-body {
+  padding: 0 14px 14px;
+  color: #39445a;
+}
+.review-answer {
+  margin: 0 0 7px;
+  font-weight: 900;
+  color: var(--correct);
+}
+.empty-review {
+  padding: 18px;
+  border-radius: 13px;
+  background: var(--correct-bg);
+  color: var(--correct);
+  font-weight: 800;
+}
+.footer {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: .82rem;
+  text-align: center;
+}
+.error {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .app { width: min(100% - 18px, 920px); padding-top: 16px; }
+  .header {
+    min-height: 110px;
+    padding-right: 100px;
+  }
+  .school-logo-area {
+    width: 92px;
+    height: 92px;
+  }
+  .school-logo {
+    width: 88px;
+    height: 88px;
+  }
+  .settings-grid { grid-template-columns: 1fr; }
+  .range-setting {
+    grid-template-columns: 1fr;
+  }
+  .range-separator {
+    display: none;
+  }
+  .quiz-status { grid-template-columns: 1fr auto; }
+  #streakChip { display: none; }
+  .next-row {
+    gap: 18px;
+    flex-wrap: nowrap;
+  }
+  .result-score { grid-template-columns: 1fr; }
+  .card { padding: 19px; border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="header-copy">
+      <p class="eyebrow">COMMON TEST GEOGRAPHY</p>
+      <h1>地名・都市名100<br>4択トレーニング</h1>
+      <p class="subtitle">説明文に当てはまる地名・都市名を選びます。</p>
+    </div>
+    <div class="school-logo-area" aria-label="学校章">
+      <img class="school-logo" src="data:image/png;base64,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" alt="学校章">
+    </div>
+  </header>
+
+  <section id="startScreen" class="card">
+    <h2>出題設定</h2>
+    <p>誤答は，同じ出題範囲や同じ種類の地名を優先して選びます。</p>
+
+    <div class="settings-grid">
+      <div class="field">
+        <label for="regionSelect">出題範囲</label>
+        <select id="regionSelect">
+          <option value="すべて">すべて（100問）</option>
+          <option value="アジア">アジア（001～029・29問）</option>
+          <option value="アフリカ・ヨーロッパ・ロシア等">アフリカ・ヨーロッパ・ロシア等（030～061・32問）</option>
+          <option value="南北アメリカ・オセアニア">南北アメリカ・オセアニア（062～100・39問）</option>
+          <option value="番号指定">番号を指定する（001～100）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="countSelect">問題数</label>
+        <select id="countSelect">
+          <option value="10">10問</option>
+          <option value="20" selected>20問</option>
+          <option value="50">50問</option>
+          <option value="100">100問</option>
+          <option value="all">選択範囲の全問</option>
+        </select>
+      </div>
+
+      <div id="customRange" class="range-setting hidden">
+        <div class="field">
+          <label for="startNumber">開始番号</label>
+          <input id="startNumber" type="number" min="1" max="100" step="1" value="1" inputmode="numeric">
+        </div>
+        <div class="range-separator" aria-hidden="true">～</div>
+        <div class="field">
+          <label for="endNumber">終了番号</label>
+          <input id="endNumber" type="number" min="1" max="100" step="1" value="20" inputmode="numeric">
+        </div>
+        <div id="rangeSummary" class="range-summary">001～020の20問から出題します。</div>
+      </div>
+    </div>
+
+    <div id="rangeError" class="error hidden"></div>
+
+    <div class="note">
+      解答後に正誤と資料番号を表示し，終了後は誤答問題だけに再挑戦できます。
+    </div>
+
+    <div class="start-actions">
+      <button id="startBtn" class="primary-btn" type="button">トレーニング開始</button>
+    </div>
+    <div id="bestRecord" class="best"></div>
+    <div id="dataError" class="error hidden"></div>
+  </section>
+
+  <section id="quizScreen" class="card hidden" aria-live="polite">
+    <div class="quiz-status">
+      <div id="progressText">1／20問</div>
+      <div id="scoreChip" class="status-chip">正解 0</div>
+      <div id="streakChip" class="status-chip">連続 0</div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div class="question-label">次の説明に当てはまるものを選びなさい。</div>
+    <p id="questionText" class="question"></p>
+    <div id="choices" class="choices"></div>
+
+    <div id="feedback" class="feedback hidden">
+      <p id="feedbackTitle" class="feedback-title"></p>
+      <div id="feedbackBody"></div>
+    </div>
+
+    <div id="nextRow" class="next-row">
+      <button id="quitBtn" class="quit-btn" type="button">途中でやめる</button>
+      <button id="nextBtn" class="primary-btn hidden" type="button">次の問題へ</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="card hidden">
+    <h2>結果</h2>
+    <p id="resultMessage"></p>
+
+    <div class="result-score">
+      <div class="metric"><strong id="finalScore">0</strong><span>正解数</span></div>
+      <div class="metric"><strong id="finalRate">0％</strong><span>正答率</span></div>
+      <div class="metric"><strong id="finalBestStreak">0</strong><span>最大連続正解</span></div>
+    </div>
+
+    <div class="result-actions">
+      <button id="retryWrongBtn" class="primary-btn" type="button">誤答だけ再挑戦</button>
+      <button id="retrySameBtn" class="secondary-btn" type="button">同じ設定でもう一度</button>
+      <button id="backBtn" class="ghost-btn" type="button">設定に戻る</button>
+    </div>
+
+    <h3 class="review-title">誤答の確認</h3>
+    <div id="reviewList" class="review-list"></div>
+  </section>
+
+  <footer class="footer">
+    (C)宮崎県立宮崎大宮高等学校 地理科
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+const SOURCE_DATA = [{"id":1,"name":"ソウル","description":"韓国の首都。人口 1000 万人を超え，国内人口の約４分の１が集中。ハン川の北岸を中心に市街地が広がるが，1980 年代以降は南岸にも住宅地が拡大。","region":"アジア","type":"都市・港湾"},{"id":2,"name":"インチョン","description":"ソウルの外港都市。近年大規模な空港が建設され，東アジアの航空交通の中心となっている（ハブ空港）。","region":"アジア","type":"都市・港湾"},{"id":3,"name":"黄河","description":"黄土高原を貫き，華北へと流下する外来河川。肥沃な土壌（レス）を運ぶ「泥の川」で，下流域は豊かな小麦栽培地域となっている。","region":"アジア","type":"河川"},{"id":4,"name":"ペキン","description":"中国の首都で，中央直轄市でもある。天安門広場などが有名。内陸部に位置し，黄河の本流からもやや離れている。人口規模はシャンハイに劣る。綿工業・鉄鋼業など。","region":"アジア","type":"都市・港湾"},{"id":5,"name":"シャンハイ","description":"中央直轄市。長江の河口近くに位置し，港湾都市として発展した。国内人口最大都市であり最大の工業都市でもある。市内のブートン地区は輸出加工区として外国企業が多く進出。郊外のパオシャンには大規模な臨海型の製鉄所。","region":"アジア","type":"都市・港湾"},{"id":6,"name":"長江","description":"チベット高原に水源を発し，華中平原から東シナ海へと注ぐ中国最大の河川。下流域に広大な沖積平野を形成し，米作が行われる他，河口南部の丘陵では茶の栽培も。近年，世界最大規模のサンシャダムが建設され，その発電によって将来的に周囲一帯の電力需要がまかなわれると期待されている。","region":"アジア","type":"河川"},{"id":7,"name":"スーチョワン盆地","description":"長江中流に形成された巨大な盆地。古来より豊かな農業地域であり（米と小麦の二毛作），地域人口は１億人に達する。しかし経済レベルは低く，沿海部への出稼ぎを送り出す人口流出地域となっている。旧式の工場がいまだ多く，石炭の燃焼による酸性雨の被害も大きい。","region":"アジア","type":"地形・山地・高原・盆地"},{"id":8,"name":"ホンコン","description":"中国・華南地方に位置する特別行政区。中国は社会主義国であるが，ホンコンなどは資本主義であり，一国二制度となっている。中継貿易港として，経済規模に比して貿易額が大きい。なお経済特区の１つであるシェンチェンがホンコンに隣接している。ホンコンや外国から多くの企業が進出。","region":"アジア","type":"都市・港湾"},{"id":9,"name":"テンシャン山脈","description":"地質年代は古生代（古期造山帯）であるが，その後の断層活動により大きく持ち上げられた断層山脈。標高が高く，周囲にオアシスがみられ，それらをつないで古代の交易路であるシルクロードが通じていた。この山脈の北側に主に居住するウイグル人はイスラム教徒。遊牧やオアシス農業などを営む砂漠の民。","region":"アジア","type":"地形・山地・高原・盆地"},{"id":10,"name":"チベット高原","description":"新期造山帯の高原。塩湖が多く分布。降水量が少なくヤクなどの遊牧が行われている。チベット高原を含むチベット自治区にはチベット仏教徒のチベット人が居住。区都ラサ（標高 3700m）。","region":"アジア","type":"地形・山地・高原・盆地"},{"id":11,"name":"南沙諸島","description":"南シナ海に位置し，付近に原油の埋蔵が確認されたことにより，周辺国（フィリピン・ベトナム・マレーシア・中国など）の間で領有をめぐる争いが起きている。","region":"アジア","type":"島・半島・諸島"},{"id":12,"name":"ホーチミン","description":"ベトナム南部の都市。首都ではないが人口規模が大きい。旧宗主国であるフランス風の街並みに特徴がある。雨季乾季の明瞭な気候。","region":"アジア","type":"都市・港湾"},{"id":13,"name":"メコン川","description":"東南アジア最大の河川。中国に水源を発し，インドシナ半島の国々を流下する国際河川である。いくつかの国の国境線ともなっている。河口には広大な三角州（デルタ）が形成され，米作地帯となっている。","region":"アジア","type":"河川"},{"id":14,"name":"アンコールワット","description":"カンボジアの遺跡。トンレサップ湖のほとりにあるヒンドゥー教（一部に仏教様式もみられる）寺院。世界遺産に指定されており，国旗にも描かれている。","region":"アジア","type":"遺跡・施設"},{"id":15,"name":"バンコク","description":"タイの首都。チャオプラヤ川の河港を中心とする。国内人口の約 10％が集中する首位都市（プライメートシティ）。雨季乾季が明瞭な気候であるが，雨季には街に張り巡らされた運河が少しずつ増水し，洪水を抑制するはたらきがある。","region":"アジア","type":"都市・港湾"},{"id":16,"name":"シンガポール","description":"マラッカ海峡に面する中継貿易港として発展。マラッカ海峡は水深が浅く，航海の難所でもある。","region":"アジア","type":"都市・港湾"},{"id":17,"name":"ジャワ島","description":"インドネシア人口の約半分が含まれる人口密度が高い島。首都ジャカルタも位置する。周辺地域への人口移住計画（トランスミグラシ）も進められている。南岸に沿って海溝。","region":"アジア","type":"島・半島・諸島"},{"id":18,"name":"コルカタ","description":"インド東部の中心都市。昔はカルカッタと呼称。ガンジス川やブラマプトラ川などが形成する巨大な三角州の西部に位置する。自然堤防上に市街地が広がるが，近年は周辺の低地にもスラムが拡大している。ジュート工業など。","region":"アジア","type":"都市・港湾"},{"id":19,"name":"ガンジス川","description":"インド北部ヒマラヤ山脈に水源を発し，ベンガル湾に注ぐ大河。ヒンドゥー教の聖なる川であり，聖地ヴァラナシも近隣に位置する。近年は上流部における森林伐採などの影響で洪水が頻発している。","region":"アジア","type":"河川"},{"id":20,"name":"バンガロール","description":"インド半島南部の高原都市。最初は保養地だったが，やがてアメリカ合衆国から企業のコールセンターが進出。現在はハイテク産業の一大中心地となっている。「インドのシリコンバレー」。最近はベンガルールとも呼ばれる。","region":"アジア","type":"都市・港湾"},{"id":21,"name":"ムンバイ","description":"インド半島西岸の港湾都市。昔はボンベイと呼称。植民地時代に綿花の積出港として発展し，現在は自動車や化学工業などが栄える。季節風の影響が強く，降水は６月から９月に集中。南西風である夏季のモンスーンが，インド半島西岸に沿う西ガーツ山脈にぶつかることによって地形性降雨を生じる。","region":"アジア","type":"都市・港湾"},{"id":22,"name":"インダス川","description":"パキスタンを流下する外来河川。周辺では灌漑も進み，小麦や綿花の栽培など。河口にはパキスタン最大都市のカラチが位置（首都ではない）。砂漠気候。","region":"アジア","type":"河川"},{"id":23,"name":"カシミール地方","description":"パキスタン北部からインドにかけての地域。藩王はヒンドゥー教徒，領民はイスラム教徒という複雑な宗教構成をもち，両国が帰属を巡って争っている。","region":"アジア","type":"地域・州・共和国"},{"id":24,"name":"モルディブ","description":"インド洋に浮かぶサンゴ礁の島々。地球温暖化に起因する海水面上昇による水没の危機が叫ばれている。","region":"アジア","type":"島・半島・諸島"},{"id":25,"name":"ペルシャ湾","description":"イランとアラビア半島（サウジアラビアなど）の間の海域。原油の埋蔵量が豊富。湾の出入り口のホルムズ海峡は石油戦略上の要地。","region":"アジア","type":"海域"},{"id":26,"name":"紅海","description":"アラビア半島とアフリカ大陸の間の海域。アフリカ大地溝帯の延長である「広がる境界」。","region":"アジア","type":"海域"},{"id":27,"name":"メッカ","description":"サウジアラビア西部。イスラム教の最大の聖地であるカーバ神殿が位置する。世界のイスラム教徒は，１日に５回，メッカの方向を向いて礼拝する。","region":"アジア","type":"都市・港湾"},{"id":28,"name":"エルサレム","description":"イスラエルの首都。ユダヤ教，キリスト教，イスラム教の聖地である。","region":"アジア","type":"都市・港湾"},{"id":29,"name":"イスタンブール","description":"トルコの人口最大都市（首都ではない）。アジア世界とヨーロッパ世界を結ぶ海峡の街。巨大なモスク（イスラム教寺院）でも有名である。","region":"アジア","type":"都市・港湾"},{"id":30,"name":"ナイル川","description":"赤道付近に水源を発し，地中海に注ぐ外来河川。かつて洪水が頻発し大きな被害を周囲に与えたが，同時に肥沃な土壌を耕地にもたらすことでエジプトの農業を支えていた。エジプトは「ナイルの賜物」。近年アスワンハイダムの建設により洪水被害は抑えられたものの，天然肥沃土の供給がなくなるなどの不都合も生じる。とくに土砂の流出が減少したことにより，沿岸の三角州が縮小，農地を失う農民が増加したことは大きな問題。","region":"アフリカ・ヨーロッパ・ロシア等","type":"河川"},{"id":31,"name":"エチオピア高原","description":"アフリカ東部は地溝帯が縦断し，全体として険しい地形となっている。エチオピア高原も標高が高い。コーヒーの原産地として知られる。ナイル川の支流である青ナイル川の源流であり，エチオピア高原が雨季となる夏になるとナイル川の流量が増加する。","region":"アフリカ・ヨーロッパ・ロシア等","type":"地形・山地・高原・盆地"},{"id":32,"name":"ニジェール川","description":"西アフリカの外来河川。サハラ砂漠やサヘル地帯などの乾燥地域を貫流し，ナイジェリアからギニア湾に注ぐ。沿岸にはトンブクトゥなど交易都市が発達し，岩塩交易で栄えた歴史がある。河口の三角州は油田地帯。","region":"アフリカ・ヨーロッパ・ロシア等","type":"河川"},{"id":33,"name":"ラゴス","description":"ナイジェリア南部の人口最大都市。かつての首都だが，現在の首都は内陸部のアブジャへ移転。しかし現在でも経済や産業の中心地であり，農村からの人口流入が激しい。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":34,"name":"ナイロビ","description":"ケニアの首都。ホワイトハイランドと呼ばれる高原地帯にイギリス人の手によって建設された都市。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":35,"name":"キリマンジャロ","description":"アフリカ東部，赤道付近に形成された火山。標高は約 6000 メートルに達し，山頂付近には万年雪や山岳氷河がみられる。","region":"アフリカ・ヨーロッパ・ロシア等","type":"地形・山地・高原・盆地"},{"id":36,"name":"ケープタウン","description":"南アフリカ共和国南西部の港湾都市。夏季乾燥する気候を活かしたブドウの栽培がみられる。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":37,"name":"ナルビク","description":"ノルウェーの港湾都市。北極圏に含まれる（北緯 66 度）が，冬季でも港湾は凍結しない。スウェーデン北部で採掘される鉄鉱石が鉄道で運搬され，この港からドイツなどへと輸出されていく。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":38,"name":"マンチェスター","description":"イギリス中部の都市。ペニン山脈西麓に広がるランカシャー地方の中心都市で，産業革命発祥の地。石炭資源や豊富な降水量，労働力の流入などで工業化が進んだ。インドから輸送した綿花を原料とした綿工業。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":39,"name":"ロンドン","description":"イギリスの人口最大都市にして首都。大陸氷河の影響を免れた南部に位置し，周囲は豊かな農業地帯となっている。テムズ川のエスチュアリ（三角江）に面し，重要な貿易港として発展した。20 世紀半ばより人口過密解消のためのニュータウン建設が積極的になされ，ロンドン郊外にはいくつもの職住近接型の住宅都市が建設された。一方，20 世紀後半になると，市街地のスラム化が問題となり，とくに旧港湾地区のドックランズは荒廃していたが，近年再開発によって新たな街区へと再生した。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":40,"name":"ユーロポート","description":"オランダ南部の都市ロッテルダム近郊に建設された人工港。ライン川デルタ（三角州）の砂浜海岸を掘削してつくられた掘込式の港で，ヨーロッパ最大の貿易額を誇ると同時に，石油化学工業なども立地している。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":41,"name":"ハンブルク","description":"ドイツ北部の都市。エルベ川（チェコから流下する国際河川）河口のエスチュアリに位置し，造船業などが発達している。ハンザ同盟都市（中世の自治都市）の一つ。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":42,"name":"ベルリン","description":"ドイツ東部に位置する首都。人口最大都市ではあるが，経済レベルは低く，産業の集積は見られない。旧東ドイツ地区は社会主義だった影響もあり，人口流出地域となっている。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":43,"name":"ライン川","description":"西ヨーロッパの国際河川。勾配がゆるやかで水量がほとんど変化しないため，水運が発達している。下流にはルール工業地帯，臨海部にはユーロポート。河口には三角州が形成されている。","region":"アフリカ・ヨーロッパ・ロシア等","type":"河川"},{"id":44,"name":"ルール地方","description":"ドイツ西部。炭田に隣接し，鉄鋼業が発達した。ライン川の水運を利用し，スウェーデンなどから鉄鉱石を輸入。現在，鉄鋼業はやや停滞しているが，先端技術産業の集積もみられる。","region":"アフリカ・ヨーロッパ・ロシア等","type":"地形・山地・高原・盆地"},{"id":45,"name":"フランクフルト","description":"ドイツ中南部の都市。共通通貨ユーロを取り扱うヨーロッパ中央銀行が位置する。航空交通の結節点でもある。ライン川の支流であるマイン川に沿うが，マイン川は運河によってドナウ川とも連結している。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":46,"name":"ミュンヘン","description":"ドイツ南部バイエルン地方の中心都市。伝統的なビール工業の他，自動車工業やＩＣ産業なども栄える。なおドイツの他地域はプロテスタントが多いのに対し，バイエルン地方はカトリックが多数を占める。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":47,"name":"パリ","description":"フランスの人口最大都市にして首都。北部に位置し，ブドウの栽培北限に近い。大陸氷河の末端であり，肥沃な土壌を利用しての小麦栽培も行われる。セーヌ川の川中島であるシテ島を中心に市街地が発達し，街路区画は複雑。歴史的景観の保護を目的として旧市街地の再開発は制限されている。郊外のラ・デファンス地区に副都心が建設され，都市機能の一部が移転している。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":48,"name":"トゥールーズ","description":"フランス南部，内陸部の都市。ＥＵの共同工場が位置し，各地で製造された部品がこの地に集められ，航空機が組み立てられる。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":49,"name":"マドリード","description":"スペインの人口最大都市であり首都。国土中央の高原地帯に位置し，自動車工業など発達している。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":50,"name":"バルセロナ","description":"スペイン第２の都市。地中海に面する港湾都市で，ガウディの聖家族教会やダリの美術品など独特の文化が観光客をひきつける。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":51,"name":"ミラノ","description":"イタリア北部の都市。ファッション産業が集積。自動車工業のトリノなど，イタリア北部は工業が発達し，経済レベルも高い。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":52,"name":"ヴェネツィア","description":"アドリア海に面する砂の堆積地形（沿岸州）の上に乗る都市。市内に運河が巡らされ，美しい観光地となっている。将来的には水没の危機にあるともいわれている。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":53,"name":"ローマ","description":"イタリアの人口最大都市にして首都。半島中部に位置。主要な産業は観光であり，工業はとくにみられない。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":54,"name":"サラエボ","description":"ボスニア・ヘルツェゴビナの首都。1990 年代前半，イスラム教徒，カトリック教徒，東方正教徒が争う内戦の舞台となった。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":55,"name":"アウシュビッツ","description":"ポーランド南部の都市。第二次世界大戦中にはドイツによるユダヤ人強制収容所が置かれた。","region":"アフリカ・ヨーロッパ・ロシア等","type":"遺跡・施設"},{"id":56,"name":"ブダペスト","description":"ハンガリーの首都。ドナウ川をはさんで新旧の市街地（ブダとペスト）が対面する双子都市。ドナウ川はドイツ南部に源流を発し，黒海に注ぐ国際河川。ハンガリー盆地のような豊かな農業地帯（プスタ）を流域に持つ。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":57,"name":"チェルノブイリ","description":"ウクライナ北部。1980 年代後半の旧ソ連時代に原子力発電所の事故が生じた。","region":"アフリカ・ヨーロッパ・ロシア等","type":"遺跡・施設"},{"id":58,"name":"モスクワ","description":"ロシアの首都。「赤の広場」を中心とした放射状の街路を持つ。人口規模は大きく，ロシア最大の工業都市として，消費材工業がさかん。","region":"アフリカ・ヨーロッパ・ロシア等","type":"都市・港湾"},{"id":59,"name":"チェチェン共和国","description":"ロシア連邦を構成する共和国の一つ。カフカス山麓に位置し，イスラム教徒が多いことから，分離独立を求める運動がさかん。時に過激なテロ活動に発展することも。","region":"アフリカ・ヨーロッパ・ロシア等","type":"地域・州・共和国"},{"id":60,"name":"バイカル湖","description":"ロシア東部，シベリアに位置する断層湖。豊かな水量を生かした水力発電がさかんで，南岸の都市イルクーツクではアルミニウムの精錬が行われている。非常に高い透明度を誇るが，近年は製紙工業の廃水が流れ込み，汚染も進んでいる。周辺ではシベリアの典型的な気候がみられ，気温の年較差は大きく，冬季の降水量は極めて少ない。","region":"アフリカ・ヨーロッパ・ロシア等","type":"湖・滝"},{"id":61,"name":"アラル海","description":"中央アジア（ウズベキスタンなど）に位置する湖だが，流入する河川の水量不足によって湖面が縮小している。沿岸における綿花や米の栽培のための過剰な灌漑が原因。","region":"アフリカ・ヨーロッパ・ロシア等","type":"湖・滝"},{"id":62,"name":"ケベック州","description":"カナダ東部。フランス系住民が多く，フランス語が公用語とされている。主要都市はモントリオール。","region":"南北アメリカ・オセアニア","type":"地域・州・共和国"},{"id":63,"name":"トロント","description":"カナダの人口最大都市。五大湖に接し，米国との関係性が深く（英語が使用される），自動車工場が多く進出している。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":64,"name":"ナイアガラ滝","description":"米国とカナダの国境にある巨大な滝。滝はみられるが，船舶航行のために水路が近接しており，五大湖の通行は可能。","region":"南北アメリカ・オセアニア","type":"湖・滝"},{"id":65,"name":"ウィニペグ","description":"カナダ中南部の都市。春小麦の集散地となる。北米大陸のほぼ中央に位置し，典型的な大陸性気候がみられる。最暖月平均気温は 20℃近くに達するのに対し，最寒月平均気温は約-20℃に低下する。年降水量は約 500mm（西経 100 度の経線にほぼ沿う）。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":66,"name":"ボストン","description":"米国北東部，ニューイングランド地方の港湾都市。イギリス人植民者によって建設された伝統的な都市であり，綿工業が発達した（綿花は南部から輸送）。大学など研究機関が多く，現在はハイテク産業が集積している。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":67,"name":"ニューヨーク","description":"ハドソン川河口のマンハッタン島を中心に成立した港湾都市であり，国内最大の人口規模を誇るだけでなく，世界の経済・文化の中心。格子状に直交する整然とした街路区画を有し，最近の再開発によって観光地としての魅力も増した。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":68,"name":"ピッツバーグ","description":"米国北東部の都市。アパラチア炭田に近接し，炭田立地型の鉄鋼都市として発展した。国内鉄鉱石資源の減少などにより鉄鋼業は衰退し，現在は人口も減少している。再開発によるハイテク産業の誘致にも熱心。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":69,"name":"ワシントンＤＣ","description":"米国東部に位置する首都。計画的に建設された政治都市。放射直交型の街路区画を持つ。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":70,"name":"デトロイト","description":"米国五大湖沿岸の自動車工業都市。20 世紀初頭に労働力として流入した黒人の人口割合がとくに高い都市でもある。都 市 名 説 明","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":71,"name":"シカゴ","description":"五大湖最南部に位置する都市。水陸交通の結節点。酪農地帯やコーンベルト，小麦地帯などに近接し，さまざまな農畜産物の集散地として発展した。世界的な穀物市場が位置する。ただし人口は伸び悩み，かつて全米２位だった人口規模はロサンゼルスに抜かれ，３位となっている（2020 年）。最寒月平均気温は−５℃まで低下する冷帯気候。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":72,"name":"ニューオーリンズ","description":"米国南部の港湾都市。フランス人によってミシシッピ河口に建設された河港に起源を持つ。かつては綿花の積み出し港として栄えたが，現在は石油精製業などが発達している。黒人文化が顕著にみられる都市であり，ジャズ音楽発祥の地といわれている。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":73,"name":"フロリダ半島","description":"メキシコ湾に突き出した半島。オレンジ栽培（園芸農業）が営まれている。カリブ海地域から流入するヒスパニックも多い。","region":"南北アメリカ・オセアニア","type":"島・半島・諸島"},{"id":74,"name":"ヒューストン","description":"米国本土最大の面積を誇るテキサス州に位置する。メキシコ湾沿岸で産出する原油や天然ガスを利用した精油・化学工業が発達。NASA の本部が置かれ，宇宙産業の中心地ともなっている。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":75,"name":"グランドキャニオン","description":"米国西部乾燥地域の大峡谷。コロラド川による侵食地形。なおコロラド川ではダム開発がなされ，ロサンゼルスへの生活・工業用水の供給，流域（インピリアルバレー）の灌漑などが行われている。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":76,"name":"シアトル","description":"米国太平洋岸北部の港湾都市。沿岸を暖流が流れ降水量が多く，付近は森林地帯となっている。水力発電によるアルミニウム製錬が盛んで，航空機工業が発達。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":77,"name":"サンフランシスコ","description":"米国太平洋岸中部の港湾都市。金鉱の積出港として発展した。最暖月平均気温約 17℃（寒流の影響で夏季冷涼），最寒月平均気温約８℃，年降水量約 500mm（とくに夏季には降水はほとんどみられない）。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":78,"name":"サンノゼ","description":"サンフランシスコに近接する工業都市。ハイテク産業が集積し，「シリコンバレー」と呼ばれる。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":79,"name":"サンアンドレアス断層","description":"カリフォルニア州南部の巨大な断層。太平洋プレートと北アメリカプレートの「ずれる境界」である。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":80,"name":"ロサンゼルス","description":"米国太平洋岸南部の都市．人口規模は国内２位で，人口増加率も高い。晴天日数が多く，航空機の組立工業が発達する他，付近で産する原油を利用した化学工業も。年降水量は約 300mm で，不足する生活・工業用水を補うためコロラド川から取水している。人口増加率が高いが，とくにヒスパニック系の流入が多く，彼らの多くは都心部のスラムに居住している。メキシコシティと並ぶ大気汚染の深刻な都市でもある。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":81,"name":"メキシコシティ","description":"メキシコの首位都市にして首都。乾燥した高原上の都市。旧湖底である盆地に位置し，砂ぼこりや排気ガスなど大気汚染が深刻。光化学スモッグの発生も。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":82,"name":"カリフォルニア湾","description":"メキシコ西部の峡湾。東太平洋海嶺の延長上にあり，「広がる境界」である。","region":"南北アメリカ・オセアニア","type":"海域"},{"id":83,"name":"キト","description":"エクアドルの首都。標高 2800m に位置する高山都市。ほぼ赤道直下に位置するため，気温年較差はほとんどない。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":84,"name":"ガラパゴス諸島","description":"エクアドル領の火山諸島群。ゾウガメやイグアナなど独特の生態系がみられる「進化論の島」。ほぼ赤道直下に位置するが，ペルー海流からつながる海流の影響によって水温が低く，栄養分豊かな海域が形成されているものの，降水量は少ない。ただし，エルニーニョ現象とよばれる異常な海水温上昇によって，海中のプランクトンの減少や降水量の増加などが生じることも。","region":"南北アメリカ・オセアニア","type":"島・半島・諸島"},{"id":85,"name":"リマ","description":"ペルーの首都。沿岸を北上するペルー海流の影響によって降水がおさえられ，砂漠気候がみられる。標高は低く，周辺諸国の首都のような高原都市（高山都市）ではない。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":86,"name":"ラパス","description":"ボリビアの首都。標高 4000m に位置する世界最高所の首都。年間を通じ気温が 10℃に満たない冷涼な気候がみられる。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":87,"name":"チチカカ湖","description":"ペルー・ボリビアの国境湖沼。主な淡水湖としては世界最高所に位置する。周辺にはインカ帝国が栄えた。","region":"南北アメリカ・オセアニア","type":"湖・滝"},{"id":88,"name":"ブエノスアイレス","description":"アルゼンチンの首都。ラプラタ川のエスチュアリに面する港湾都市で，穀物や畜産物の集散地となっている。付近一帯はパンパと呼ばれる温帯草原。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":89,"name":"パタゴニア","description":"アルゼンチン南部。恒常風である偏西風の風下斜面に当たるため，一年を通じ乾燥する地域。一部で羊の放牧もみられるが，ほとんどは荒涼とした台地である。近年は油田の開発も進められている。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":90,"name":"アマゾン川","description":"ペルーからブラジル北部を流れる国際河川。世界最大の流域面積を誇り，セルバと呼ばれる熱帯雨林が広がる。アマゾン低地は天然ゴムの原産地であり，中流域の都市マナウスはゴムの取引で栄えた（現在は機械工業など）。カラジャスの鉄鉱石など鉱山開発も進む。","region":"南北アメリカ・オセアニア","type":"河川"},{"id":91,"name":"ブラジリア","description":"ブラジル高原（標高約 1000m）に位置する首都。計画的に建設された政治都市で，人口規模はさほど大きくない。上空から見ると，飛行機の機体（翼を広げた鳥）に似た都市の形態となっている。カンポセラードという荒地の開発の拠点であり，周辺には大豆など農地が広がっている。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":92,"name":"リオデジャネイロ","description":"ブラジル南部の港湾都市。カーニバルで有名な旧首都。市街地周辺の斜面にはファベーラと呼ばれるスラムが拡大している。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":93,"name":"サンパウロ","description":"ブラジル南部の都市。南半球で人口最大。ブラジル高原南部に位置し，周辺はコーヒー栽培が盛んである。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":94,"name":"グレートバリアリーフ（大堡礁）","description":"オーストラリア北東部，陸地からやや離れた浅い海域に分布する広大なサンゴ礁。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":95,"name":"大鑽井盆地（グレートアーテジアン盆地）","description":"オーストラリア大陸中央やや東寄りの盆地。傾斜した地層に地下水が含まれ（被圧地下水），多くの掘り抜き井戸が設けられた。毛羊の放牧（企業的牧畜）が営まれている。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":96,"name":"マリー川","description":"オーストラリア南東部。グレートディバイディング山脈の西側を流れる外来河川。山脈東側のスノーウィー川（流量が大きい）をせき止め，トンネルによってマリー川流域へと水を導いている。これにより周辺では大規模な小麦栽培が行われている（企業的穀物農業）。都 市 名 説 明","region":"南北アメリカ・オセアニア","type":"河川"},{"id":97,"name":"キャンベラ","description":"シドニーとメルボルンの中間に当たる山間部に位置する政治都市。計画的に建設され，放射環状の街路区画を有する。人口規模は小さい。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":98,"name":"ウルル（エアーズロック）","description":"オーストラリア大陸中央部に位置する一枚岩からなる巨大な山塊。時間（太陽の位置）によって色を微妙に変える。先住民から聖地とみなされており，世界遺産にも指定されている。","region":"南北アメリカ・オセアニア","type":"地形・山地・高原・盆地"},{"id":99,"name":"クライストチャーチ","description":"ニュージーランド南島東岸の都市。年間を通じ気候の変化が少ないニュージーランドではあるが，この地域ではやや降水量が少なく，豊かな小麦地帯となっている。羊の放牧も行われる。","region":"南北アメリカ・オセアニア","type":"都市・港湾"},{"id":100,"name":"ニューカレドニア","description":"オーストラリア大陸の東に浮かぶ島で，美しいサンゴ礁で知られる。ニッケル鉱を産する。フランスの一部。","region":"南北アメリカ・オセアニア","type":"島・半島・諸島"}];
+
+const screens = {
+  start: document.getElementById("startScreen"),
+  quiz: document.getElementById("quizScreen"),
+  result: document.getElementById("resultScreen")
+};
+
+const regionSelect = document.getElementById("regionSelect");
+const countSelect = document.getElementById("countSelect");
+const customRange = document.getElementById("customRange");
+const startNumberInput = document.getElementById("startNumber");
+const endNumberInput = document.getElementById("endNumber");
+const rangeSummary = document.getElementById("rangeSummary");
+const rangeError = document.getElementById("rangeError");
+const startBtn = document.getElementById("startBtn");
+const quitBtn = document.getElementById("quitBtn");
+const nextBtn = document.getElementById("nextBtn");
+const retryWrongBtn = document.getElementById("retryWrongBtn");
+const retrySameBtn = document.getElementById("retrySameBtn");
+const backBtn = document.getElementById("backBtn");
+const dataError = document.getElementById("dataError");
+const bestRecord = document.getElementById("bestRecord");
+
+const progressText = document.getElementById("progressText");
+const scoreChip = document.getElementById("scoreChip");
+const streakChip = document.getElementById("streakChip");
+const progressBar = document.getElementById("progressBar");
+const questionText = document.getElementById("questionText");
+const choicesEl = document.getElementById("choices");
+const feedback = document.getElementById("feedback");
+const feedbackTitle = document.getElementById("feedbackTitle");
+const feedbackBody = document.getElementById("feedbackBody");
+const nextRow = document.getElementById("nextRow");
+
+const resultMessage = document.getElementById("resultMessage");
+const finalScore = document.getElementById("finalScore");
+const finalRate = document.getElementById("finalRate");
+const finalBestStreak = document.getElementById("finalBestStreak");
+const reviewList = document.getElementById("reviewList");
+
+let quiz = [];
+let currentIndex = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let mistakes = [];
+let lastSettings = { region: "すべて", count: "20", startNumber: 1, endNumber: 20 };
+let isReviewRun = false;
+
+function shuffle(array) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showScreen(name) {
+  Object.entries(screens).forEach(([key, el]) => {
+    el.classList.toggle("hidden", key !== name);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getFilteredData(region, startNumber = 1, endNumber = 100) {
+  if (region === "すべて") return [...SOURCE_DATA];
+  if (region === "番号指定") {
+    return SOURCE_DATA.filter(item =>
+      item.id >= startNumber && item.id <= endNumber
+    );
+  }
+  return SOURCE_DATA.filter(item => item.region === region);
+}
+
+function readCustomRange() {
+  return {
+    startNumber: Number(startNumberInput.value),
+    endNumber: Number(endNumberInput.value)
+  };
+}
+
+function validateCustomRange(startNumber, endNumber, showMessage = true) {
+  let message = "";
+
+  if (!Number.isInteger(startNumber) || !Number.isInteger(endNumber)) {
+    message = "開始番号と終了番号には，整数を入力してください。";
+  } else if (startNumber < 1 || startNumber > 100 ||
+             endNumber < 1 || endNumber > 100) {
+    message = "番号は1～100の範囲で入力してください。";
+  } else if (startNumber > endNumber) {
+    message = "開始番号は，終了番号以下にしてください。";
+  }
+
+  if (showMessage) {
+    rangeError.textContent = message;
+    rangeError.classList.toggle("hidden", !message);
+  }
+  return !message;
+}
+
+function updateRangeSummary() {
+  if (regionSelect.value !== "番号指定") return;
+
+  const { startNumber, endNumber } = readCustomRange();
+  if (!validateCustomRange(startNumber, endNumber, false)) {
+    rangeSummary.textContent = "開始番号と終了番号を1～100の範囲で指定してください。";
+    return;
+  }
+
+  const total = endNumber - startNumber + 1;
+  const startText = String(startNumber).padStart(3, "0");
+  const endText = String(endNumber).padStart(3, "0");
+  rangeSummary.textContent = `${startText}～${endText}の${total}問から出題します。`;
+}
+
+function updateRangeVisibility() {
+  const isCustom = regionSelect.value === "番号指定";
+  customRange.classList.toggle("hidden", !isCustom);
+  rangeError.classList.add("hidden");
+  updateRangeSummary();
+  renderBest();
+}
+
+function makeRecordKey(region, count, startNumber = 1, endNumber = 100) {
+  const scope = region === "番号指定"
+    ? `番号${startNumber}-${endNumber}`
+    : region;
+  return `geo100-best-${scope}-${count}`;
+}
+
+function chooseDistractors(correct) {
+  const selected = [];
+  const addFrom = pool => {
+    for (const item of shuffle(pool)) {
+      if (item.id === correct.id) continue;
+      if (selected.some(x => x.id === item.id)) continue;
+      selected.push(item);
+      if (selected.length === 3) return true;
+    }
+    return false;
+  };
+
+  addFrom(SOURCE_DATA.filter(x =>
+    x.region === correct.region && x.type === correct.type
+  ));
+  if (selected.length < 3) {
+    addFrom(SOURCE_DATA.filter(x => x.type === correct.type));
+  }
+  if (selected.length < 3) {
+    addFrom(SOURCE_DATA.filter(x => x.region === correct.region));
+  }
+  if (selected.length < 3) {
+    addFrom(SOURCE_DATA);
+  }
+  return selected.slice(0, 3);
+}
+
+function buildQuestion(item) {
+  const options = shuffle([item, ...chooseDistractors(item)]);
+  return { item, options };
+}
+
+function startQuiz(customItems = null) {
+  isReviewRun = Boolean(customItems);
+
+  const region = customItems ? lastSettings.region : regionSelect.value;
+  const countSetting = customItems ? String(customItems.length) : countSelect.value;
+  const currentRange = customItems
+    ? { startNumber: lastSettings.startNumber, endNumber: lastSettings.endNumber }
+    : readCustomRange();
+  const { startNumber, endNumber } = currentRange;
+
+  if (!customItems && region === "番号指定" &&
+      !validateCustomRange(startNumber, endNumber, true)) {
+    return;
+  }
+  rangeError.classList.add("hidden");
+
+  if (!customItems) {
+    lastSettings = { region, count: countSetting, startNumber, endNumber };
+  }
+
+  let pool = customItems
+    ? [...customItems]
+    : getFilteredData(region, startNumber, endNumber);
+  if (!pool.length) return;
+
+  pool = shuffle(pool);
+  let count = countSetting === "all"
+    ? pool.length
+    : Math.min(Number(countSetting), pool.length);
+
+  if (customItems) count = pool.length;
+
+  quiz = pool.slice(0, count).map(buildQuestion);
+  currentIndex = 0;
+  score = 0;
+  streak = 0;
+  bestStreak = 0;
+  mistakes = [];
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  feedback.className = "feedback hidden";
+  nextBtn.classList.add("hidden");
+  choicesEl.innerHTML = "";
+
+  const q = quiz[currentIndex];
+  progressText.textContent = `${currentIndex + 1}／${quiz.length}問`;
+  scoreChip.textContent = `正解 ${score}`;
+  streakChip.textContent = `連続 ${streak}`;
+  progressBar.style.width = `${(currentIndex / quiz.length) * 100}%`;
+  questionText.textContent = q.item.description;
+
+  const labels = ["A", "B", "C", "D"];
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.dataset.id = String(option.id);
+    button.innerHTML = `
+      <span class="choice-key">${labels[index]}</span>
+      <span>${escapeHtml(option.name)}</span>
+    `;
+    button.addEventListener("click", () => answerQuestion(option.id, button));
+    choicesEl.appendChild(button);
+  });
+}
+
+function answerQuestion(selectedId, selectedButton) {
+  if (answered) return;
+  answered = true;
+
+  const q = quiz[currentIndex];
+  const isCorrect = selectedId === q.item.id;
+  const selectedItem = q.options.find(x => x.id === selectedId);
+
+  [...choicesEl.children].forEach(button => {
+    button.disabled = true;
+    const id = Number(button.dataset.id);
+    if (id === q.item.id) button.classList.add("correct");
+  });
+
+  if (isCorrect) {
+    score += 1;
+    streak += 1;
+    bestStreak = Math.max(bestStreak, streak);
+    feedback.className = "feedback correct";
+    feedbackTitle.textContent = "正解です。";
+  } else {
+    streak = 0;
+    selectedButton.classList.add("wrong");
+    feedback.className = "feedback wrong";
+    feedbackTitle.textContent = "不正解です。";
+    mistakes.push({
+      item: q.item,
+      selectedName: selectedItem ? selectedItem.name : "未選択"
+    });
+  }
+
+  scoreChip.textContent = `正解 ${score}`;
+  streakChip.textContent = `連続 ${streak}`;
+  progressBar.style.width = `${((currentIndex + 1) / quiz.length) * 100}%`;
+
+  feedbackBody.innerHTML = `
+    <div><strong>正解：</strong>${escapeHtml(q.item.name)}</div>
+    <div class="feedback-meta">資料番号 ${String(q.item.id).padStart(3, "0")}｜${escapeHtml(q.item.region)}｜${escapeHtml(q.item.type)}</div>
+  `;
+
+  nextBtn.textContent = currentIndex === quiz.length - 1 ? "結果を見る" : "次の問題へ";
+  nextBtn.classList.remove("hidden");
+  nextBtn.focus();
+}
+
+function quitQuiz() {
+  const confirmed = window.confirm(
+    "最初に戻りますがいいですか"
+  );
+  if (!confirmed) return;
+
+  quiz = [];
+  currentIndex = 0;
+  score = 0;
+  streak = 0;
+  bestStreak = 0;
+  answered = false;
+  mistakes = [];
+  progressBar.style.width = "0%";
+  feedback.className = "feedback hidden";
+  nextBtn.classList.add("hidden");
+  showScreen("start");
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  if (currentIndex < quiz.length - 1) {
+    currentIndex += 1;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  const rate = Math.round((score / quiz.length) * 100);
+  finalScore.textContent = `${score}／${quiz.length}`;
+  finalRate.textContent = `${rate}％`;
+  finalBestStreak.textContent = String(bestStreak);
+
+  let message = "説明と地名の対応を，誤答一覧で確認しましょう。";
+  if (rate === 100) message = "全問正解です。知識が正確に定着しています。";
+  else if (rate >= 80) message = "よくできています。誤答部分を確認すれば，さらに安定します。";
+  else if (rate >= 60) message = "基本事項は身についています。間違えた問題を重点的に復習しましょう。";
+  resultMessage.textContent = message;
+
+  if (!isReviewRun) {
+    saveBest(rate, score, quiz.length);
+  }
+  renderBest();
+  renderReview();
+  retryWrongBtn.classList.toggle("hidden", mistakes.length === 0);
+  showScreen("result");
+}
+
+function renderReview() {
+  reviewList.innerHTML = "";
+  if (!mistakes.length) {
+    const div = document.createElement("div");
+    div.className = "empty-review";
+    div.textContent = "誤答はありません。";
+    reviewList.appendChild(div);
+    return;
+  }
+
+  mistakes.forEach(mistake => {
+    const details = document.createElement("details");
+    details.className = "review-item";
+    details.innerHTML = `
+      <summary>${String(mistake.item.id).padStart(3, "0")}　${escapeHtml(mistake.item.name)}</summary>
+      <div class="review-body">
+        <p class="review-answer">正解：${escapeHtml(mistake.item.name)}</p>
+        <p><strong>選んだ答え：</strong>${escapeHtml(mistake.selectedName)}</p>
+        <p>${escapeHtml(mistake.item.description)}</p>
+      </div>
+    `;
+    reviewList.appendChild(details);
+  });
+}
+
+function retryWrong() {
+  const unique = [];
+  const seen = new Set();
+  for (const m of mistakes) {
+    if (!seen.has(m.item.id)) {
+      seen.add(m.item.id);
+      unique.push(m.item);
+    }
+  }
+  startQuiz(unique);
+}
+
+function retrySame() {
+  regionSelect.value = lastSettings.region;
+  countSelect.value = lastSettings.count === "all" ? "all" : lastSettings.count;
+  startNumberInput.value = String(lastSettings.startNumber);
+  endNumberInput.value = String(lastSettings.endNumber);
+  updateRangeVisibility();
+  startQuiz();
+}
+
+function saveBest(rate, correct, total) {
+  const key = makeRecordKey(
+    lastSettings.region,
+    lastSettings.count,
+    lastSettings.startNumber,
+    lastSettings.endNumber
+  );
+  const existing = JSON.parse(localStorage.getItem(key) || "null");
+  if (!existing || rate > existing.rate || (rate === existing.rate && correct > existing.correct)) {
+    localStorage.setItem(key, JSON.stringify({
+      rate, correct, total, date: new Date().toLocaleDateString("ja-JP")
+    }));
+  }
+}
+
+function renderBest() {
+  const region = regionSelect.value;
+  const count = countSelect.value;
+  const { startNumber, endNumber } = readCustomRange();
+
+  if (region === "番号指定" &&
+      !validateCustomRange(startNumber, endNumber, false)) {
+    bestRecord.textContent = "有効な番号範囲を入力すると，記録を確認できます。";
+    return;
+  }
+
+  const key = makeRecordKey(region, count, startNumber, endNumber);
+  const record = JSON.parse(localStorage.getItem(key) || "null");
+  bestRecord.textContent = record
+    ? `この設定の最高記録：${record.correct}／${record.total}問（${record.rate}％，${record.date}）`
+    : "この設定の記録はまだありません。";
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function validateData() {
+  const ids = SOURCE_DATA.map(x => x.id);
+  const valid =
+    SOURCE_DATA.length === 100 &&
+    ids.every((id, index) => id === index + 1) &&
+    new Set(SOURCE_DATA.map(x => x.name)).size === 100 &&
+    SOURCE_DATA.every(x => x.description && x.region && x.type);
+
+  if (!valid) {
+    dataError.textContent = "問題データの検証に失敗しました。ファイルを再作成してください。";
+    dataError.classList.remove("hidden");
+    startBtn.disabled = true;
+  }
+}
+
+startBtn.addEventListener("click", () => startQuiz());
+quitBtn.addEventListener("click", quitQuiz);
+nextBtn.addEventListener("click", nextQuestion);
+retryWrongBtn.addEventListener("click", retryWrong);
+retrySameBtn.addEventListener("click", retrySame);
+backBtn.addEventListener("click", () => showScreen("start"));
+regionSelect.addEventListener("change", updateRangeVisibility);
+countSelect.addEventListener("change", renderBest);
+startNumberInput.addEventListener("input", () => {
+  rangeError.classList.add("hidden");
+  updateRangeSummary();
+  renderBest();
+});
+endNumberInput.addEventListener("input", () => {
+  rangeError.classList.add("hidden");
+  updateRangeSummary();
+  renderBest();
+});
+
+document.addEventListener("keydown", event => {
+  if (!screens.quiz.classList.contains("hidden")) {
+    if (!answered && ["1", "2", "3", "4"].includes(event.key)) {
+      const index = Number(event.key) - 1;
+      const button = choicesEl.children[index];
+      if (button) button.click();
+    } else if (answered && event.key === "Enter") {
+      nextQuestion();
+    }
+  }
+});
+
+validateData();
+updateRangeVisibility();
+</script>
+</body>
+</html>
